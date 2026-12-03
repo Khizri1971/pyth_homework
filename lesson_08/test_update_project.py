@@ -1,7 +1,5 @@
 import uuid
 
-import pytest
-
 
 def test_update_project_positive(projects_api, created_project):
     new_title = f"Updated {uuid.uuid4().hex[:8]}"
@@ -19,7 +17,9 @@ def test_update_project_positive(projects_api, created_project):
 def test_update_nonexistent_project_negative(projects_api):
     fake_id = str(uuid.uuid4())
 
-    response = projects_api.update(fake_id, {"title": f"Ghost {uuid.uuid4().hex[:6]}"})
+    response = projects_api.update(
+        fake_id, {"title": f"Ghost {uuid.uuid4().hex[:6]}"}
+    )
 
     assert response.status_code == 404, response.text
 

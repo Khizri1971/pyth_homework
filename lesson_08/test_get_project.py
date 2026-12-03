@@ -1,7 +1,5 @@
 import uuid
 
-import pytest
-
 
 def test_get_project_positive(projects_api, created_project, project_payload):
     response = projects_api.get(created_project)
@@ -10,7 +8,8 @@ def test_get_project_positive(projects_api, created_project, project_payload):
 
     body = response.json()
     assert body["id"] == created_project, (
-        f"GET вернул другой проект: ожидался {created_project}, получен {body.get('id')}"
+        f"GET вернул другой проект: ожидался {created_project}, "
+        f"получен {body.get('id')}"
     )
     assert body["title"] == project_payload["title"], (
         f"title не совпал: ожидалось '{project_payload['title']}', "
