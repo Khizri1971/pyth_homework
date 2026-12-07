@@ -1,1 +1,13 @@
 lesson_08/.env
+# Allure
+allure-results/
+allure-report/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+.venv/
+
+.idea/
