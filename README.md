@@ -9,6 +9,7 @@ markdown
 ```text
 pyth_homework/
 ├── conftest.py                  # добавляет корень и lesson_10 в sys.path
+├── pytest.ini                   # настройки pytest (--alluredir)
 ├── requirements.txt             # зависимости проекта
 ├── .gitignore                   # исключает артефакты из Git
 ├── README.md                    # этот файл
