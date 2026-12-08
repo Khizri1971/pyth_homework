@@ -1,48 +1,50 @@
-import allure
-import pytest
-from selenium import webdriver
-
-from pages.calculator_page import CalculatorPage
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 
-@allure.feature("Медленный калькулятор")
-class TestCalculator:
-    """Тесты страницы медленного калькулятора."""
+class CalculatorPage:
+    """Page Object страницы медленного калькулятора."""
 
-    @pytest.fixture
-    def driver(self):
-        """Создаёт и закрывает WebDriver для каждого теста."""
-        driver = webdriver.Chrome()
-        driver.maximize_window()
-        yield driver
-        driver.quit()
+    URL = "https://bonigarcia.dev/selenium-webdriver-java/slow-calculator.html"
 
-    @allure.title("Проверка работы калькулятора с задержкой 45 секунд")
-    @allure.description(
-        "Проверяем, что при задержке 45 секунд калькулятор корректно "
-        "вычисляет сумму 7 + 8 и отображает результат 15 на экране."
-    )
-    @allure.feature("Медленный калькулятор")
-    @allure.severity(allure.severity_level.CRITICAL)
-    def test_slow_calculator(self, driver):
-        """Тест: проверка результата вычисления при заданной задержке."""
-        calculator_page = CalculatorPage(driver)
+    DELAY_INPUT = (By.CSS_SELECTOR, "#delay")
+    SCREEN = (By.CSS_SELECTOR, ".screen")
 
-        with allure.step("Открыть страницу медленного калькулятора"):
-            calculator_page.open()
+    def __init__(self, driver, timeout: int = 10):
+        self.driver = driver
+        self.wait = WebDriverWait(driver, timeout)
 
-        with allure.step("Установить задержку 45 секунд"):
-            calculator_page.set_delay("45")
+    # --- Действия ---
+    def open(self):
+        self.driver.get(self.URL)
+        return self
 
-        with allure.step("Нажать последовательность кнопок: 7, +, 8, ="):
-            calculator_page.press("7", "+", "8", "=")
+    def set_delay(self, seconds: str):
+        field = self.wait.until(EC.presence_of_element_located(self.DELAY_INPUT))
+        field.clear()
+        field.send_keys(seconds)
+        return self
 
-        with allure.step("Дождаться отображения результата '15' на экране"):
-            result_displayed = calculator_page.wait_for_result("15", timeout=50)
-            assert result_displayed, "Результат '15' не появился на экране"
+    def press(self, *labels: str):
+        """Нажимает кнопки калькулятора по их подписям в указанном порядке."""
+        for label in labels:
+            button = (By.XPATH, f"//span[text()='{label}']")
+            self.wait.until(EC.element_to_be_clickable(button)).click()
+        return self
 
-        with allure.step("Проверить итоговое значение на экране"):
-            screen_text = calculator_page.get_screen_text()
-            with allure.step(f"Сравнить фактический результат '{screen_text}' с ожидаемым '15'"):
-                assert screen_text == "15", (
-                    f"Ожидался результат '15', получен '{screen_text}'")
+    # --- Проверки / чтение состояния ---
+    def get_screen_text(self) -> str:
+        return self.wait.until(
+            EC.visibility_of_element_located(self.SCREEN)
+        ).text.strip()
+
+    def wait_for_result(self, expected: str, timeout: int = 50) -> bool:
+        """Ждёт, пока на экране появится ожидаемый результат."""
+        try:
+            WebDriverWait(self.driver, timeout).until(
+                lambda d: self.get_screen_text() == expected
+            )
+            return True
+        except Exception:
+            return False
